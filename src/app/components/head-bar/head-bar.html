@@ -1,0 +1,132 @@
+<header>
+  <div class="header-content">
+    <!-- Wishlist Button on Left -->
+    <button class="header-btn wishlist-btn" (click)="openWishlistModal()">
+      💝 Wish List
+    </button>
+
+    <div class="logo-container">
+      <div class="animated-logo">
+        <span class="book book-1">📕</span>
+        <span class="book book-2">📗</span>
+        <span class="book book-3">📘</span>
+      </div>
+    </div>
+    <h1 class="app-title">Open Library App</h1>
+    <p class="subtitle">Discover Thousands of Books</p>
+  </div>
+  
+  <!-- Action Buttons on Right -->
+  <div class="header-actions">
+    <button class="header-btn contact-btn" (click)="openContactModal()">📞 Contact Us</button>
+    <button class="header-btn signin-btn" (click)="openSignInModal()">🔐 Sign In</button>
+  </div>
+</header>
+
+<!-- Contact Us Modal -->
+<div class="modal" [class.active]="showContactModal" (click)="closeContactModal()">
+  <div class="modal-content contact-modal" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeContactModal()">✕</button>
+    <h2>Contact Us</h2>
+    
+    <div class="contact-section">
+      <h3>📍 Location</h3>
+      <p>123 Library Lane<br>Book City, BC 12345<br>United States</p>
+    </div>
+    
+    <div class="contact-section">
+      <h3>📧 Email</h3>
+      <p><a href="mailto:info@openlibrary.com">info@openlibrary.com</a></p>
+    </div>
+    
+    <div class="contact-section">
+      <h3>📱 Phone</h3>
+      <p><a href="tel:+1234567890">+1 (234) 567-890</a></p>
+    </div>
+    
+    <div class="contact-section social">
+      <h3>Follow Us</h3>
+      <div class="social-links">
+        <a href="https://facebook.com" target="_blank" class="social-btn facebook">f</a>
+        <a href="https://twitter.com" target="_blank" class="social-btn twitter">𝕏</a>
+        <a href="https://instagram.com" target="_blank" class="social-btn instagram">📷</a>
+        <a href="https://linkedin.com" target="_blank" class="social-btn linkedin">in</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sign In Modal -->
+<div class="modal" [class.active]="showSignInModal" (click)="closeSignInModal()">
+  <div class="modal-content signin-modal" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeSignInModal()">✕</button>
+    <h2>Sign In</h2>
+    
+    <form (ngSubmit)="handleSignIn()">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input 
+          type="email" 
+          id="email" 
+          [(ngModel)]="signInForm.email" 
+          name="email"
+          placeholder="Enter your email"
+          required
+        >
+      </div>
+      
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          [(ngModel)]="signInForm.password" 
+          name="password"
+          placeholder="Enter your password"
+          required
+        >
+      </div>
+      
+      <div class="form-group checkbox">
+        <input type="checkbox" id="remember" name="remember">
+        <label for="remember">Remember me</label>
+      </div>
+      
+      <button type="submit" class="sign-in-btn">Sign In</button>
+      
+      <p class="signup-link">Don't have an account? <a href="#">Sign up here</a></p>
+    </form>
+  </div>
+</div>
+
+<!-- Wishlist Modal -->
+<div class="modal" [class.active]="showWishlistModal" (click)="closeWishlistModal()">
+  <div class="modal-content wishlist-modal" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeWishlistModal()">✕</button>
+    <h2>💝 My Wish List</h2>
+    
+    <div class="wishlist-content">
+      <div *ngIf="(wishlist$ | async) as items">
+        <div *ngIf="!items || items.length === 0" class="empty-wishlist">
+          <p>Your wish list is empty!</p>
+          <span>Add books to your wish list to save them for later.</span>
+        </div>
+        
+        <div *ngIf="items && items.length > 0" class="wishlist-items">
+          <div class="wishlist-item" *ngFor="let book of items">
+            <div class="item-image">
+              <img [src]="getCover(book.cover_id || book.cover_i)" [alt]="book.title">
+            </div>
+            <div class="item-details">
+              <h4>{{ book.title }}</h4>
+              <p class="item-year" *ngIf="book.first_publish_year">{{ book.first_publish_year }}</p>
+              <button class="remove-btn" (click)="removeFromWishlist(book.key)">Remove</button>
+            </div>
+          </div>
+          
+          <button class="clear-all-btn" (click)="clearWishlist()">Clear All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

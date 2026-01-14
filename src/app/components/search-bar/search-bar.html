@@ -1,0 +1,11 @@
+<div class="search-container">
+  <div class="search-wrapper">
+    <span class="search-icon">🔍</span>
+    <input [(ngModel)]="titleQuery" (input)="onSearchChange()" placeholder="Search by book title..."
+      class="dynamic-input title-input" />
+    <div class="divider"></div>
+    <input [(ngModel)]="yearQuery" (input)="onSearchChange()" type="number" placeholder="Year"
+      class="dynamic-input year-input" />
+    <button *ngIf="titleQuery || yearQuery" (click)="onClear()" class="clear-btn">✕</button>
+  </div>
+</div>

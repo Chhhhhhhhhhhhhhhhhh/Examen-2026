@@ -1,0 +1,81 @@
+<app-search-bar (search)="onSearch($event)"></app-search-bar>
+
+<div class="loading-container" *ngIf="isLoading">
+  <div class="spinner"></div>
+</div>
+
+<div class="error-container" *ngIf="errorMessage">
+  <p>{{ errorMessage }}</p>
+  <button (click)="fetchBooks()" class="retry-btn">Retry</button>
+</div>
+
+<div class="grid" *ngIf="!isLoading && !errorMessage && filteredBooks.length > 0">
+  <div class="card" *ngFor="let b of filteredBooks" (click)="openBook(b)">
+    <div class="cover-container">
+      <img [src]="cover(b.cover_id || b.cover_i)" [alt]="b.title" />
+    </div>
+    <div class="card-content">
+      <h3 class="book-title">{{ b.title }}</h3>
+      <span class="book-year" *ngIf="b.first_publish_year">{{ b.first_publish_year }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="no-results" *ngIf="!isLoading && filteredBooks.length === 0">
+  <p>No books found matching your search. Try a different title or year!</p>
+</div>
+
+<!-- Modal Overlay -->
+<div class="modal-overlay" *ngIf="selectedBook" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeModal()">×</button>
+
+    <div class="modal-body">
+      <div class="modal-image">
+        <img
+          [src]="largeCover(selectedBook.cover_id || selectedBook.cover_i || (selectedBook.covers ? selectedBook.covers[0] : null))"
+          [alt]="selectedBook.title" />
+      </div>
+
+      <div class="modal-details">
+        <h2>{{ selectedBook.title }}</h2>
+        
+        <!-- Wishlist Section -->
+        <div class="wishlist-section">
+          <button 
+            class="wishlist-heart" 
+            [class.active]="isInWishlist(selectedBook.key)"
+            (click)="toggleWishlist(selectedBook, $event)"
+            title="Add to wish list">
+            {{ isInWishlist(selectedBook.key) ? '❤️' : '🤍' }}
+          </button>
+          <span class="wishlist-label">Add to wish list</span>
+        </div>
+
+        <div class="modal-meta">
+          <span class="year" *ngIf="selectedBook.first_publish_year || selectedBook.created?.value">
+            Year: {{ selectedBook.first_publish_year || (selectedBook.created?.value | date:'yyyy') }}
+          </span>
+        </div>
+
+        <div class="rating-badge">
+          <span class="stars">★★★★☆</span>
+          <strong>4.5</strong>
+          <span class="reviews">(128 reviews)</span>
+        </div>
+
+        <div class="description-box">
+          <h3>Summary</h3>
+          <p>
+            {{ selectedBook.description?.value || selectedBook.description || 'No detailed description available for
+            this book yet. It is part of the Open Library collection.' }}
+          </p>
+        </div>
+
+        <div class="tags" *ngIf="selectedBook.subjects">
+          <span class="tag" *ngFor="let subject of selectedBook.subjects.slice(0, 4)">{{ subject }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
